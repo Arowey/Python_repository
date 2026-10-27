@@ -9,6 +9,22 @@ import os
 import sys
 from contextlib import contextmanager
 
+# --- sandbox defaults ---------------------------------------------------
+# The DSH file sandbox denies writes outside the workspace, so point every
+# Jupyter/Matplotlib cache at workspace-local directories.  setdefault keeps
+# any value the caller already exported.
+_TOOLS = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_TOOLS)
+os.environ.setdefault("JUPYTER_RUNTIME_DIR", os.path.join(_TOOLS, "jupyter_runtime"))
+os.environ.setdefault("JUPYTER_DATA_DIR", os.path.join(_TOOLS, "jupyter_data"))
+os.environ.setdefault("IPYTHONDIR", os.path.join(_TOOLS, "ipython"))
+os.environ.setdefault("MPLCONFIGDIR", os.path.join(_TOOLS, "mplconfig"))
+# Intel OpenMP (pulled in by the MKL BLAS build) cannot start its thread pool
+# under the Windows sandbox: every BLAS call dies with 0xc06d007f.  The
+# sequential threading layer is both sufficient and fast enough for the
+# notebook-sized arrays used here.
+os.environ.setdefault("MKL_THREADING_LAYER", "SEQUENTIAL")
+
 # --- sandbox workaround -------------------------------------------------
 # jupyter_core.paths.secure_write() sets an explicit ACL on the connection
 # file, which the DSH file sandbox denies (WinError 5 / Errno 13).  The file
@@ -44,10 +60,12 @@ from jupyter_client.kernelspec import KernelSpec, KernelSpecManager
 
 NOTEBOOK = sys.argv[1]
 PYEXE = sys.argv[2]
+# kernel name recorded in the notebook; the caller decides which interpreter runs
+KERNEL = sys.argv[3] if len(sys.argv) > 3 else "exp01"
 
 ks = {
     "argv": [PYEXE, "-m", "ipykernel_launcher", "-f", "{connection_file}"],
-    "display_name": "Python (exp01)",
+    "display_name": f"Python ({KERNEL})",
     "language": "python",
 }
 
@@ -56,7 +74,7 @@ class FixedKSM(KernelSpecManager):
     """Report our offline kernelspec for the names the notebook asks for."""
 
     def get_kernel_spec(self, kernel_name):
-        if kernel_name in ("exp01", "python3"):
+        if kernel_name in (KERNEL, "exp01", "exp02", "python3"):
             return KernelSpec(
                 argv=ks["argv"],
                 resources={},
@@ -71,7 +89,7 @@ nb = nbformat.read(NOTEBOOK, as_version=4)
 client = NotebookClient(
     nb,
     timeout=300,
-    kernel_name="exp01",
+    kernel_name=KERNEL,
     resources={"metadata": {"path": os.path.dirname(os.path.abspath(NOTEBOOK))}},
 )
 client.kernel_spec_manager = FixedKSM()
