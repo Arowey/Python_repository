@@ -86,7 +86,7 @@ check("nbformat is 4.5", nb.get("nbformat") == 4 and nb.get("nbformat_minor") ==
 check("kernelspec name is exp01", nb["metadata"]["kernelspec"]["name"] == "exp01")
 check("kernelspec display is Python (exp01)",
       nb["metadata"]["kernelspec"]["display_name"] == "Python (exp01)")
-check("has markdown cells", len(md_cells) >= 20, f"{len(md_cells)} md cells")
+check("markdown cells are only the big headings", len(md_cells) == 5, f"{len(md_cells)} md cells")
 check("has code cells", len(code_cells) == 16, f"{len(code_cells)} code cells")
 
 counts = [c.get("execution_count") for c in code_cells]
@@ -140,30 +140,39 @@ check("1st code cell does NOT contain '# bonjour'", "# bonjour" not in identity_
 check("2nd code cell defines is_palindrome", "def is_palindrome(" in second_src)
 
 # ---------------------------------------------------------- markdown content
-print("\n=== 5. markdown coverage ===")
+# 交付格式（本人确认）：Markdown 只保留大标题；题目编号/要点/关键结果写在代码注释里。
+print("\n=== 5. markdown = big headings only; task map lives in code comments ===")
 md_all = "\n".join(cell_text(c) for c in md_cells)
+md_titles = [next((ln.strip() for ln in cell_text(c).splitlines() if ln.strip()), "")
+             for c in md_cells]
+check("markdown cells are only H1/H2 big headings",
+      all(t.startswith("# ") or t.startswith("## ") for t in md_titles), str(md_titles))
+check("no '###' sub-heading left in markdown", "###" not in md_all)
+code_all = "\n".join(cell_text(c) for c in code_cells)
 for needle, label in (
-        ("## 提交补充说明", "submission note section"),
         ("## 字符串的乐趣", "strings section"),
-        ("### 1. `is_palindrome`", "is_palindrome explanation"),
-        ("### 2. `is_abecedarian`", "is_abecedarian explanation"),
-        ("### 3. `remove_vowels`", "remove_vowels explanation"),
         ("## 列表的乐趣", "lists section"),
-        ("### 1. `list_reverse`", "list_reverse explanation"),
-        ("### 2. `is_sorted`", "is_sorted explanation (single pass)"),
         ("## 作为向量的元组", "tuple vectors section"),
-        ("### 1. `vec_scalar_mult`", "vec_scalar_mult explanation"),
-        ("### 2. `vec_inner_product`", "vec_inner_product explanation"),
-        ("### 3. `check_valid_mx`", "check_valid_mx explanation"),
-        ("### 4. `mx_vec_mult`", "mx_vec_mult explanation"),
         ("## 更多向量的乐趣", "Vector section"),
-        ("## 小结", "summary section"),
-        ("类属性", "class-vs-instance attribute answer"),
-        ("实例属性", "class-vs-instance attribute answer (instance)"),
-        ("字典序", "lexicographic comparison explanation"),
+        ("# 字符串的乐趣 1：is_palindrome", "is_palindrome task comment"),
+        ("# 字符串的乐趣 2：is_abecedarian", "is_abecedarian task comment"),
+        ("# 字符串的乐趣 3：remove_vowels", "remove_vowels task comment"),
+        ("# 列表的乐趣 1：list_reverse", "list_reverse task comment"),
+        ("# 列表的乐趣 2：is_sorted", "is_sorted task comment (single pass)"),
+        ("# 作为向量的元组 1：vec_scalar_mult", "vec_scalar_mult task comment"),
+        ("# 作为向量的元组 2：vec_inner_product", "vec_inner_product task comment"),
+        ("# 作为向量的元组 3：check_valid_mx", "check_valid_mx task comment"),
+        ("# 作为向量的元组 4：mx_vec_mult", "mx_vec_mult task comment"),
+        ("# 更多向量的乐趣 1：", "Vector.__init__ task comment"),
+        ("# 更多向量的乐趣 2：", "class-vs-instance attribute answer comment"),
+        ("# 更多向量的乐趣 3：", "comparison operators task comment"),
+        ("# 更多向量的乐趣 4：", "Vector.dot task comment"),
+        ("# 更多向量的乐趣 5：", "multiplication task comment"),
 ):
-    check(f"markdown mentions: {label}", needle in md_all)
-check("summary table present", "| 部分 |" in md_all and "`Vector`" in md_all)
+    pool = md_all if needle.startswith("## ") else code_all
+    check(f"mentions: {label}", needle in pool)
+check("class-vs-instance answer says 实例属性", "实例属性" in code_all)
+check("lexicographic comparison explained in code", "字典序" in code_all)
 
 # ------------------------------------------------- execute notebook code
 print("\n=== 6. re-execute all notebook code in a fresh namespace ===")

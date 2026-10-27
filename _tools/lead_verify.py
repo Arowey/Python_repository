@@ -93,7 +93,11 @@ def structure(tag, path, kernel):
     joined = "\n".join(src_of(c) for c in nb["cells"])
     check(f"{tag} STUDENT_ID={SID}", f"STUDENT_ID = {SID}" in joined)
     check(f"{tag} 无模板学号 20190010", "20190010" not in joined)
-    check(f"{tag} Markdown 单元 >= 8", len(mds) >= 8, f"{len(mds)} md")
+    check(f"{tag} Markdown 只保留大标题（H1/H2，>= 4）", len(mds) >= 4, f"{len(mds)} md")
+    md_titles = [next((ln.strip() for ln in src_of(c).splitlines() if ln.strip()), "") for c in mds]
+    check(f"{tag} Markdown 单元全部是 H1/H2 大标题",
+          all(t.startswith("# ") or t.startswith("## ") for t in md_titles) and "###" not in joined,
+          str(md_titles))
     if len(codes) >= 2:
         check(f"{tag} 第 2 个代码单元含独立一行 # bonjour",
               any(ln.strip() == "# bonjour" for ln in src_of(codes[1]).splitlines()),

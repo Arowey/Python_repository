@@ -906,3 +906,9 @@ HW.append(("md", '''## 小结
 
 path = os.path.join(HW02_DIR, f"{STUDENT_ID}_{NAME}_hw02.ipynb")
 write_nb(path, HW)
+
+# 交付要求（老师/本人确认）：Markdown 只保留大标题，题目编号与关键结果写进代码注释。
+# lean_notebooks.lean() 做这件事，并且是幂等的，可以重复调用。
+import lean_notebooks  # noqa: E402  (same directory as this script)
+
+lean_notebooks.lean(path)

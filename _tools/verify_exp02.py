@@ -88,11 +88,14 @@ ks = nb.get("metadata", {}).get("kernelspec", {})
 check("kernelspec name = exp02", ks.get("name") == "exp02", str(ks.get("name")))
 check("kernelspec display_name 含 exp02", "exp02" in str(ks.get("display_name")), str(ks.get("display_name")))
 check("代码单元数 >= 20", len(code_cells) >= 20, str(len(code_cells)))
-check("Markdown 单元数 >= 20（每个任务都有说明）", len(md_cells) >= 20, str(len(md_cells)))
-for tag in ("## 实验1", "## 实验2", "## 实验3", "## 实验4", "## 三、实验小结"):
-    check(f"存在章节 {tag}", tag in "\n".join(md_src))
-task_heads = len(re.findall(r"\*\*操作任务\d+\*\*", "\n".join(md_src)))
-check("Markdown 覆盖全部操作任务（>= 21 个任务标题）", task_heads >= 21, f"{task_heads} 个任务标题")
+check("Markdown 单元只保留大标题（H1 + 4 个实验标题）", len(md_cells) == 5, str(len(md_cells)))
+md_text = "\n".join(md_src)
+for tag in ("## 实验1", "## 实验2", "## 实验3", "## 实验4"):
+    check(f"存在章节 {tag}", tag in md_text)
+check("Markdown 中没有 ### 小标题", "###" not in md_text)
+task_comments = re.findall(r"# 实验\d 操作任务\d+", "\n".join(code_src))
+check("代码注释覆盖全部操作任务（>= 22 处任务注释）", len(task_comments) >= 22,
+      f"{len(task_comments)} 处任务注释")
 
 check("第 1 个代码单元含 PDF 要求的四个 import",
       all(x in code_src[0] for x in ("import numpy as np", "import scipy",
@@ -131,7 +134,8 @@ check("确认不是 base 环境", "[Conda 环境] base" not in stdout)
 # ------------------------------------------------- seeded randomness
 print("\n=== 随机种子与实验2 统计 ===")
 check("代码中出现 default_rng(SEED)", "default_rng(SEED)" in all_src)
-check("Markdown 说明了种子值 42", "42" in "\n".join(md_src) and "种子" in "\n".join(md_src))
+check("代码中固定了随机种子 SEED = 42", re.search(r"SEED = 42", "\n".join(code_src)) is not None)
+check("代码注释说明种子值 42", "种子 42" in "\n".join(code_src))
 
 # 独立重算：种子 42 生成 1000 个 N(70,10) 并 clip 到 0~100
 rng = np.random.default_rng(42)
