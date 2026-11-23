@@ -1,6 +1,6 @@
 # 交付说明
 
-本仓库为《Python数据分析》课程作业交付，由四份任务书 PDF 中的要求逐条完成。
+本仓库为《Python数据分析》课程作业交付，由六份任务书 PDF 中的要求逐条完成。
 
 | 目录 | 内容 |
 |---|---|
@@ -8,6 +8,8 @@
 | `HW01/` | 作业1：Data Types, Functions and Conditionals |
 | `EXP02/` | 实验报告02：NumPy、SciPy、Matplotlib 与 pandas 数据处理 |
 | `HW02/` | 作业2：列表，字典和类 |
+| `EXP03/` | 实验报告03：正则表达式与网络结构化数据 |
+| `HW03/` | 作业3：NumPy、Matplotlib 与 pandas（半圆定律、生命游戏、Iris） |
 
 ## EXP01 实验报告01
 
@@ -73,17 +75,50 @@ scores = [85, 58, 92, 76, 60, 89]
 `Vector(2,(1,2)).dot(Vector(2,(3,4)))=11`、`Vector(2,(2,3))*Vector(2,(4,5))` 元素为 (8, 15)；
 维度不同时比较运算符抛异常；`is_sorted` 单次遍历实现（未使用内置排序）。
 
+## EXP03 实验报告03
+
+| 文件 | 说明 |
+|---|---|
+| `20244080305_郭乾威_exp03.ipynb` | 3 个实验（PDF 编号共 10 项操作任务）全部完成，已执行、带输出；Markdown 只保留大标题，题号/匹配规则/关键结果写在代码注释里 |
+
+| 实验 | 内容 | 关键结果 |
+|---|---|---|
+| 实验1 | 基础匹配：`\d+` / `\s+` / `\bcat\b`、`cat|dog`、交替分支顺序、5 种量词 | 无数字 → `\d+` 返回 `[]`；`\s+` 匹配 6 个空格；`\bcat\b` 只命中独立的 `cat`（`cats` 不命中）；`a|aa|aaa`→`['a','a','a','a']`，`aaa|aa|a`→`['aaa','a']`；`ca*t` 全匹配、`ca+t` 少 `ct`、`ca?t` 只 `ct`/`cat`、`ca{2}t` 只 `caat`、`ca{1,2}t` 只 `cat`/`caat` |
+| 实验2 | 分组、回溯引用与替换 | 邮箱 `('alice','example.com')`、`('bob','test.org')`；`\b(\w+)\s+\1\b` 找出 `cat`、`bird`（`dog cat` 不命中）；`2024-05-01`→`05-01-2024`（3 行不变，分隔符沿用原字符）；电话统一为 `(123) 456-7890`、`(987) 654-3210` |
+| 实验3 | BeautifulSoup 解析本地 HTML 字符串 | 标题「实验课程」；`h1` 标签名 `'h1'`、文本「数据分析」；2 个 `class="course"` 段落；2 个链接（讲义六/讲义七 + `href`）；`get_text()` 三种粒度对比（整文档 40 字符 / 单段落 9 字符 / 单链接 3 字符） |
+
+## HW03 作业3
+
+| 文件 | 说明 |
+|---|---|
+| `20244080305_郭乾威_hw03.ipynb` | 3 部分共 12 项操作任务，已执行、带输出、3 张图内嵌；Markdown 只保留大标题，题号/要点/关键结果写在代码注释里 |
+| `iris_corrected.csv` | 任务书第 3 部分第 4 题要求随作业提交的更正后数据（150 行 × 8 列） |
+
+| 部分 | 内容 | 关键结果 |
+|---|---|---|
+| 围绕半圆定律 | `wigner_density` / `generate_wigner` / `get_spectrum` + 四个纵向子图（n=100/200/500/1000）+ KS 检验（可选任务） | `f(0)=1/π=0.3183`、`f(±2)=0`、数值积分 ≈1；Wigner 矩阵元素方差 1/n（n=500 实测 0.00199）、特征值落在 [-2,2] 且方差 ≈1；KS 统计量 D：0.0189 → 0.0125 → 0.0060 → 0.0032，**n≈500 时半圆密度已能较好拟合** |
+| Conway 的生命游戏 | `is_valid_board` / `gol_step`（`np.roll` 实现环绕边界）/ `draw_gol_board` | blinker 周期 2、block 静物；滑翔机 4 步后整体平移 (1,1) 且始终 5 个活细胞；跨上下/左右边界的 blinker 仍正常翻转；非法输入抛 `TypeError`/`ValueError`；活细胞黑、死细胞白、无刻度无网格 |
+| 使用 pandas DataFrame | 读 `Iris.csv`、改正第 35/38 行、新增 `Petal.Ratio`/`Sepal.Ratio`、保存 `iris_corrected.csv`、按 Species 一次聚合 5 个统计量 | 150 个数据点、6 列（`Id` 为编号、4 个测量列为 float64、`Species` 为字符串）、3 种花卉各 50 条；第 35 行改为 4.9/3.1/1.5/**0.2**、第 38 行改为 4.9/**3.6**/**1.4**/0.1；分组表 3 行 × 10 列（setosa 的 `Petal.Ratio` 均值 6.908，远大于 versicolor 3.243 与 virginica 2.781） |
+
+说明：`Iris.csv` 的类别标签是完整写法 `Iris-setosa`，任务书正文写作 `setosa`；改正行时保留数据集原有标签，
+避免多出第 4 个分组（已在 Notebook 注释中说明）。
+
 ## 提交说明
 
-- 学号 20244080305，姓名 郭乾威；两份 Notebook 的第一个代码框 `STUDENT_ID` 已按要求替换为 `20244080305`。
-- **排版要求（本人确认）**：两份新 Notebook 的 Markdown 只保留**大标题**（H1 文档标题 + H2 各大节标题：
-  `字符串的乐趣`/`列表的乐趣`/`作为向量的元组`/`更多向量的乐趣`；`实验1`~`实验4`），
-  其余小标题与解释性段落全部去掉；每个操作任务的**题号、要点与关键结果写在对应代码单元的 `#` 注释里**，
+- 学号 20244080305，姓名 郭乾威；各 Notebook 的第一个代码框 `STUDENT_ID` 已按要求替换为 `20244080305`。
+- **排版要求（本人确认）**：Markdown 只保留**大标题**（H1 文档标题 + H2 各大节标题，
+  HW03 为 `围绕半圆定律`/`Conway 的生命游戏`/`使用 pandas DataFrame`，
+  EXP03 为 `实验1`~`实验3`），其余小标题与解释性段落全部去掉；
+  每个操作任务的**题号、要点与关键结果写在对应代码单元的 `#` 注释里**，
   代码单元格保留真实运行输出，题目与代码仍一一对应。
-- 两份任务书"提交补充说明"要求：按代码单元从上到下数，在**第 2 个代码单元**加入一行 Python 注释 `# bonjour`。
-  HW02 与 EXP02 均满足（HW02 在第 2 个代码单元首行，EXP02 在第 2 个代码单元的固定种子/字体设置单元首行），
-  注释保留在最终 `.ipynb` 中。
-- EXP02 第 2 个代码单元还承担"固定随机种子 + 中文字体 + inline 绘图"的公共设置职责。
+- HW02/EXP02 两份任务书的"提交补充说明"要求：按代码单元从上到下数，在**第 2 个代码单元**加入一行
+  Python 注释 `# bonjour`。HW02 与 EXP02 均满足（HW02 在第 2 个代码单元首行，EXP02 在第 2 个代码单元的
+  固定种子/字体设置单元首行），注释保留在最终 `.ipynb` 中。**HW03 与 EXP03 的任务书没有这一条要求**，
+  因此这两份 Notebook 未加该注释。
+- EXP02 第 2 个代码单元还承担"固定随机种子 + 中文字体 + inline 绘图"的公共设置职责；
+  HW03 的第 3 个代码单元承担同样的职责（固定种子 42、`SimHei` 字体、库版本自检）。
+- HW03 除 Notebook 外还需提交 `iris_corrected.csv`（任务书第 3 部分第 4 题），已放在 `HW03/` 目录下；
+  EXP03 任务书只要求提交 `学号_姓名_exp03.ipynb`。
 
 ## 排版标准（后续实验/作业沿用）
 
@@ -91,7 +126,7 @@ scores = [85, 58, 92, 76, 60, 89]
    不使用 `###` 及以下小标题，也不写解释性段落。
 2. 每个操作任务的**题号、要点与关键结果写在对应代码单元的 `#` 注释里**，保证"题目 ↔ 代码单元"一一对应。
 3. 代码单元保留真实运行输出；提交前**重启内核、从上到下运行全部代码**，`execution_count` 从 1 连续、无 `error`。
-4. 任务书要求的 `# bonjour` 注释保留在**第 2 个代码单元**。
+4. 任务书要求时，`# bonjour` 注释保留在**第 2 个代码单元**（仅 HW02/EXP02 的任务书有此要求）。
 5. 图表直接内嵌显示（`image/png`），不另存文件；随机过程固定种子。
 6. 生成脚本放在 `_tools/`：`build_*.py`（生成）→ `lean_notebooks.py`（只留大标题，生成脚本自动调用）
    → `run_nb.py`（重启内核执行）→ `lead_verify.py` / `verify_*.py`（独立校验）。
@@ -101,17 +136,28 @@ scores = [85, 58, 92, 76, 60, 89]
 - **EXP01 / HW01 / HW02**：独立的 Python 3.12 环境 `exp01`（非 base 环境），只依赖标准库与 Jupyter 栈。
 - **EXP02**：独立 conda 环境 `exp02`（Python 3.12.16、NumPy 2.5.4、SciPy 1.18.1、Matplotlib 3.11.2、pandas 3.1.0），
   非 base 环境；中文字体使用 `SimHei`，三张图均以 `image/png` 内嵌显示（未存盘）。
-- 三份（含本轮两份）Notebook 均在**重启内核后从上到下运行全部代码单元**：EXP02 连跑两遍结果一致
-  （种子固定），最终 `.ipynb` 中 `execution_count` 从 1 连续递增、无 `error` 输出。
+- **EXP03 / HW03**：独立 conda 环境 `exp03`（由 `exp02` 克隆后离线安装 BeautifulSoup 4.15.0 + soupsieve 3.0.3，
+  其余版本同上），非 base 环境；两份 Notebook 的 `[Conda 环境]` 均打印 `exp03`。
+  HW03 的三张图（半圆定律 4 子图、滑翔机 5 连图、blinker/block 对照图）以 `image/png` 内嵌显示，未存盘。
+- 六份 Notebook 均在**重启内核后从上到下运行全部代码单元**：EXP02/HW03/EXP03 的随机过程固定种子
+  （42），最终 `.ipynb` 中 `execution_count` 从 1 连续递增、无 `error` 输出。
 - 本机沙箱下有两个仅影响**执行过程**的环境设置（已写入 `_tools/run_nb.py` 的默认值，不影响交付内容）：
   `MKL_THREADING_LAYER=SEQUENTIAL`（Intel OpenMP 线程层在受限环境中会导致 BLAS 原生崩溃）、
   `MPLCONFIGDIR`（指向工作区内可写的缓存目录）。在普通机器上直接"重启内核并全部运行"无需这些设置。
+- 另有一处本机环境修补：conda 版 pyzmq 自带的 libzmq 在本机启动内核时会报
+  `Bad file descriptor (epoll.cpp)`，`exp03` 中已替换为 PyPI wheel 版 pyzmq 27.2.0（libzmq 4.3.5），
+  属本地环境问题，与交付内容无关。
 
 ## 说明
 
-- 两份原始任务书 PDF（`EXP01.pdf`、`HW01.pdf`、`EXP02.pdf`、`HW02.pdf`）保留在各自目录中，未作修改。
+- 六份原始任务书 PDF（`EXP01.pdf`、`HW01.pdf`、`EXP02.pdf`、`HW02.pdf`、`EXP03.pdf`、`HW03.pdf`）
+  保留在各自目录中，未作修改；`HW03/Iris.csv` 为任务书指定的原始数据，同样未改动。
 - `_tools/` 为完成过程中的辅助脚本（PDF 取字 `pdf2txt.py` / `pdftext.py`、Notebook 执行 `run_nb.py`、
   生成脚本 `build_*.py`、Markdown 精简 `lean_notebooks.py`、独立校验 `verify_*.py` / `lead_verify.py`、
   离线装包 `wheelinstall.py`），不影响作业内容，可按需忽略或删除；体积较大的本地环境目录已在 `.gitignore` 中排除。
-- 复现流水线：`build_hw02.py` / `build_exp02.py`（生成）→ `lean_notebooks.py`（只留大标题、题号写入代码注释，
-  已由生成脚本自动调用）→ `run_nb.py`（重启内核执行）→ `lead_verify.py` / `verify_*.py`（独立校验）。
+- 复现流水线：`build_hw0X.py` / `build_exp0X.py`（生成）→ `run_nb.py`（重启内核执行）
+  → `verify_hw0X.py` / `verify_exp0X.py`（独立校验，不采信 Notebook 自己打印的标签，而是重算后比对）。
+  HW03/EXP03 的生成脚本直接产出"只留大标题"的最终形态，因此没有再调用 `lean_notebooks.py`。
+- 本轮新增的独立校验：`verify_hw03.py`（重算半圆密度/CDF、用相同种子重建 Wigner 矩阵比对 KS 统计量、
+  用显式双重循环的独立实现验证生命游戏、重算 iris 修正值与分组统计、逐项核对 `iris_corrected.csv`）、
+  `verify_exp03.py`（重跑全部正则与 BeautifulSoup 任务后比对输出）。两份校验均 `ALL CHECKS PASSED`。
