@@ -10,6 +10,7 @@
 | `HW02/` | 作业2：列表，字典和类 |
 | `EXP03/` | 实验报告03：正则表达式与网络结构化数据 |
 | `HW03/` | 作业3：NumPy、Matplotlib 与 pandas（半圆定律、生命游戏、Iris） |
+| `HW04/` | 作业4：正则表达式与结构化网页数据（12 道正则题 + 维基气候表格抓取） |
 
 ## EXP01 实验报告01
 
@@ -103,6 +104,22 @@ scores = [85, 58, 92, 76, 60, 89]
 说明：`Iris.csv` 的类别标签是完整写法 `Iris-setosa`，任务书正文写作 `setosa`；改正行时保留数据集原有标签，
 避免多出第 4 个分组（已在 Notebook 注释中说明）。
 
+## HW04 作业4
+
+| 文件 | 说明 |
+|---|---|
+| `20244080305_郭乾威_hw04.ipynb` | 2 部分共 15 项任务（12 道正则题 + 3 道抓取题），已执行、带输出；Markdown 只保留大标题，题号/思路写在代码注释里 |
+| `_tools/verify_hw04.py` | 独立校验：换一种写法重算 12 道正则题，并用本地保存的 HTML 快照重新解析行名 |
+
+| 部分 | 内容 | 关键结果 |
+|---|---|---|
+| Python 正则表达式练习 | 12 个函数：字符集校验、`ab*` / `ab+` / `a.*b`、IP 前导零、空格↔下划线、日期重排、a/e 开头单词、Road→Rd、≥4 字符单词、去非字母数字、去括号 | 12 题共 46 个用例全部 PASS；`192.168.001.010`→`192.168.1.10`、`000.000.000.000`→`0.0.0.0`；`a b_c d`→`a_b c_d`（一次扫描，避免两次替换互相覆盖）；`Broad Street and Roadside Road`→`Broad Street and Roadside Rd`（`\b` 保证 `Broad` 不被误改） |
+| 从网页检索气候数据 | `fetch_html` + `retrieve_climate_table(s)` + `list_climate_table_row_names(s)`，在 Harbin / Madison / Boston / Hyderabad / Los Angeles 上测试 | 表格标题写在首个 `<th colspan="14">` 里、没有 `<caption>`，直接子节点只有 `<tbody>`，月份表头行全是 `<th scope="col">`；5 个城市分别得到 14 / 15 / 16 / 13 / 12 个行名；Python 页面返回 `None`；不存在的页面抛 `HTTPError`（实测 429）、不存在的域名抛 `URLError` |
+
+说明：Buenos Aires 页面在本机多次请求都返回 **HTTP 429**，按任务书"若访问返回 403、429 或其他错误，
+请说明错误，并更换可正常访问且包含气候数据表格的页面"的要求，改用 Boston / Hyderabad / Los Angeles
+作为补充测试页面；其中 Boston、Hyderabad 的标题行前面多了 `v t e` 导航文字，属于需要额外处理的结构差异。
+
 ## 提交说明
 
 - 学号 20244080305，姓名 郭乾威；各 Notebook 的第一个代码框 `STUDENT_ID` 已按要求替换为 `20244080305`。
@@ -119,6 +136,8 @@ scores = [85, 58, 92, 76, 60, 89]
   HW03 的第 3 个代码单元承担同样的职责（固定种子 42、`SimHei` 字体、库版本自检）。
 - HW03 除 Notebook 外还需提交 `iris_corrected.csv`（任务书第 3 部分第 4 题），已放在 `HW03/` 目录下；
   EXP03 任务书只要求提交 `学号_姓名_exp03.ipynb`。
+- HW04 任务书只要求改学号，**没有** `# bonjour` 要求。第二部分会联网抓取维基百科页面，
+  页面内容与表格结构会随更新变化，Notebook 中已注明实际 URL 与访问日期（2026-11-30）。
 
 ## 排版标准（后续实验/作业沿用）
 
@@ -138,6 +157,8 @@ scores = [85, 58, 92, 76, 60, 89]
   非 base 环境；中文字体使用 `SimHei`，三张图均以 `image/png` 内嵌显示（未存盘）。
 - **EXP03 / HW03**：独立 conda 环境 `exp03`（由 `exp02` 克隆后离线安装 BeautifulSoup 4.15.0 + soupsieve 3.0.3，
   其余版本同上），非 base 环境；两份 Notebook 的 `[Conda 环境]` 均打印 `exp03`。
+- **HW04**：同样使用 `exp03` 环境（Python 3.12 + BeautifulSoup 4.15.0），`[Conda 环境]` 打印 `exp03`。
+  抓取部分需要能访问 `en.wikipedia.org`；本机执行时通过本地代理转发，Notebook 代码本身不依赖任何代理设置。
   HW03 的三张图（半圆定律 4 子图、滑翔机 5 连图、blinker/block 对照图）以 `image/png` 内嵌显示，未存盘。
 - 六份 Notebook 均在**重启内核后从上到下运行全部代码单元**：EXP02/HW03/EXP03 的随机过程固定种子
   （42），最终 `.ipynb` 中 `execution_count` 从 1 连续递增、无 `error` 输出。
