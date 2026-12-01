@@ -20,6 +20,13 @@ _tools/jupyter_data/
 _tools/ipython/
 _tools/jupyter_runtime/
 _tools/acl_recovery/
+_tools/bin/
+_tools/wgetrc
+
+# HW05 运行时下载与分割产生的大文件（可由 Notebook 重新生成）
+HW05/mobydick.txt
+HW05/x??
+HW05/part-*
 
 # OS
 Thumbs.db

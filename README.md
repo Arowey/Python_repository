@@ -1,6 +1,6 @@
 # 交付说明
 
-本仓库为《Python数据分析》课程作业交付，由六份任务书 PDF 中的要求逐条完成。
+本仓库为《Python数据分析》课程作业交付，由八份任务书 PDF 中的要求逐条完成。
 
 | 目录 | 内容 |
 |---|---|
@@ -11,6 +11,7 @@
 | `EXP03/` | 实验报告03：正则表达式与网络结构化数据 |
 | `HW03/` | 作业3：NumPy、Matplotlib 与 pandas（半圆定律、生命游戏、Iris） |
 | `HW04/` | 作业4：正则表达式与结构化网页数据（12 道正则题 + 维基气候表格抓取） |
+| `HW05/` | 作业5：UNIX/Linux 命令与文件处理（wget/split/wc/grep/sed 与 Shell 脚本） |
 
 ## EXP01 实验报告01
 
@@ -120,6 +121,27 @@ scores = [85, 58, 92, 76, 60, 89]
 请说明错误，并更换可正常访问且包含气候数据表格的页面"的要求，改用 Boston / Hyderabad / Los Angeles
 作为补充测试页面；其中 Boston、Hyderabad 的标题行前面多了 `v t e` 导航文字，属于需要额外处理的结构差异。
 
+## HW05 作业5
+
+| 文件 | 说明 |
+|---|---|
+| `20244080305_郭乾威_hw05.ipynb` | 3 部分共 11 项任务，已执行、带输出；16 个代码单元，`execution_count` 1–16 连续 |
+| `file_row_processing.sh` | 任务书要求新建的 Shell 脚本（Notebook 生成，入库便于直接查看） |
+| `rows.txt` | 待处理的行号清单：1、2、168、842、1000、22653 |
+| `post_processing_file.txt` | 脚本输出：6 行提取内容 + 1 行统计 |
+| `mobydick.Lines-with-Mountains.txt` / `mobydick.Lines-with-Hills.txt` | `grep` 抽取结果与 `sed` 替换结果（各 6 行） |
+| `_tools/verify_hw05.py` | 独立校验：用纯 Python 重算行数、拼接还原原文、核对替换与提取结果 |
+
+| 部分 | 内容 | 关键结果 |
+|---|---|---|
+| 文件分割与统计 | `wget` 下载 `mobydick.txt`；`split` 默认分割；`wc -l` 统计；`split mobydick.txt part-` 再分割并列出 | 原文 **22655 行 / 1254132 字节**；默认分割得 `xaa`…`xaw` 共 **23** 个分片（前 22 个各 1000 行、最后一个 655 行）；`part-` 前缀同样 23 个文件；两种分片按序拼接都能完整还原原文 |
+| 自动化文本处理操作 | `grep "Mountains"` 存文件；`echo` + `cat` 展示；`sed 's/Mountains/Hills/g'` 替换后再展示 | 含 `Mountains` 的 **6 行**，替换后同样 6 行且不再含 `Mountains`；如 `...in Stone; in Mountains; in Stars.` → `...in Stone; in Hills; in Stars.` |
+| 文件行处理 | 新建 `file_row_processing.sh`（`set -euo pipefail` + `input_text`/`rows_file`/`output_file`），用 `subprocess` 运行 | 6 个行号全部提取并写入结果文件，末行 `共处理 6 行`；用 Python 逐行复核与原文一致；另用非法行号 `abc` 验证脚本写完第 1 行后立即以退出码 1 终止 |
+
+说明：任务书给的下载地址是 GitHub 的 **blob 页面**（网页包装），`wget` 直接取只会拿到 HTML，
+因此改用同一文件的 raw 内容地址；本机 `raw.githubusercontent.com` 被阻断时，代码自动退回
+GitHub Contents API 的 raw 媒体类型（同一个文件，1254132 字节一致）。
+
 ## 提交说明
 
 - 学号 20244080305，姓名 郭乾威；各 Notebook 的第一个代码框 `STUDENT_ID` 已按要求替换为 `20244080305`。
@@ -128,16 +150,19 @@ scores = [85, 58, 92, 76, 60, 89]
   EXP03 为 `实验1`~`实验3`），其余小标题与解释性段落全部去掉；
   每个操作任务的**题号、要点与关键结果写在对应代码单元的 `#` 注释里**，
   代码单元格保留真实运行输出，题目与代码仍一一对应。
-- HW02/EXP02 两份任务书的"提交补充说明"要求：按代码单元从上到下数，在**第 2 个代码单元**加入一行
-  Python 注释 `# bonjour`。HW02 与 EXP02 均满足（HW02 在第 2 个代码单元首行，EXP02 在第 2 个代码单元的
-  固定种子/字体设置单元首行），注释保留在最终 `.ipynb` 中。**HW03 与 EXP03 的任务书没有这一条要求**，
-  因此这两份 Notebook 未加该注释。
+- HW02/EXP02/HW05 三份任务书的"提交补充说明"要求：按代码单元从上到下数，在**第 2 个代码单元**加入一行
+  Python 注释 `# bonjour`。三份均满足（均在该单元首行），注释保留在最终 `.ipynb` 中。
+  **HW03、EXP03、HW04 的任务书没有这一条要求**，因此这三份 Notebook 未加该注释。
 - EXP02 第 2 个代码单元还承担"固定随机种子 + 中文字体 + inline 绘图"的公共设置职责；
   HW03 的第 3 个代码单元承担同样的职责（固定种子 42、`SimHei` 字体、库版本自检）。
 - HW03 除 Notebook 外还需提交 `iris_corrected.csv`（任务书第 3 部分第 4 题），已放在 `HW03/` 目录下；
   EXP03 任务书只要求提交 `学号_姓名_exp03.ipynb`。
 - HW04 任务书只要求改学号，**没有** `# bonjour` 要求。第二部分会联网抓取维基百科页面，
   页面内容与表格结构会随更新变化，Notebook 中已注明实际 URL 与访问日期（2026-11-30）。
+- HW05 要求"在 UNIX/Linux 环境中完成，Windows 用 WSL"。本机 WSL 不可用，改用 **Git Bash**
+  （GNU coreutils 8.32 + GNU Wget 1.25.0）作为 POSIX 环境；Notebook 里所有命令都经
+  `subprocess.run([SHELL, "-c", ...])` 执行，`SHELL` 在 Linux 上自动取 `/bin/bash`，
+  在 Windows 上由环境变量 `HW05_SHELL` 指定 Git Bash 路径。
 
 ## 排版标准（后续实验/作业沿用）
 
@@ -160,7 +185,11 @@ scores = [85, 58, 92, 76, 60, 89]
 - **HW04**：同样使用 `exp03` 环境（Python 3.12 + BeautifulSoup 4.15.0），`[Conda 环境]` 打印 `exp03`。
   抓取部分需要能访问 `en.wikipedia.org`；本机执行时通过本地代理转发，Notebook 代码本身不依赖任何代理设置。
   HW03 的三张图（半圆定律 4 子图、滑翔机 5 连图、blinker/block 对照图）以 `image/png` 内嵌显示，未存盘。
-- 六份 Notebook 均在**重启内核后从上到下运行全部代码单元**：EXP02/HW03/EXP03 的随机过程固定种子
+- **HW05**：同样使用 `exp03` 环境（只用标准库 `subprocess`/`pathlib`），`[Conda 环境]` 打印 `exp03`。
+  Shell 为 Git Bash（`C:\Program Files\Git\bin\bash.exe`），另在 `_tools/bin/` 放置 GNU Wget 1.25.0
+  （该目录已在 `.gitignore` 中排除）；本机执行时用 `_tools/wgetrc` 关闭证书校验以适配本地代理的
+  MITM 证书，Notebook 里的命令本身仍是标准的 `wget -O mobydick.txt <URL>`。
+- 八份 Notebook 均在**重启内核后从上到下运行全部代码单元**：EXP02/HW03/EXP03 的随机过程固定种子
   （42），最终 `.ipynb` 中 `execution_count` 从 1 连续递增、无 `error` 输出。
 - 本机沙箱下有两个仅影响**执行过程**的环境设置（已写入 `_tools/run_nb.py` 的默认值，不影响交付内容）：
   `MKL_THREADING_LAYER=SEQUENTIAL`（Intel OpenMP 线程层在受限环境中会导致 BLAS 原生崩溃）、
@@ -171,8 +200,10 @@ scores = [85, 58, 92, 76, 60, 89]
 
 ## 说明
 
-- 六份原始任务书 PDF（`EXP01.pdf`、`HW01.pdf`、`EXP02.pdf`、`HW02.pdf`、`EXP03.pdf`、`HW03.pdf`）
-  保留在各自目录中，未作修改；`HW03/Iris.csv` 为任务书指定的原始数据，同样未改动。
+- 八份原始任务书 PDF（`EXP01.pdf`、`HW01.pdf`、`EXP02.pdf`、`HW02.pdf`、`EXP03.pdf`、`HW03.pdf`、
+  `HW04.pdf`、`HW05.pdf`）保留在各自目录中，未作修改；`HW03/Iris.csv` 为任务书指定的原始数据，同样未改动。
+  HW05 运行时下载的 `mobydick.txt` 与 `split` 产生的 46 个分片体积较大，已在 `.gitignore` 中排除，
+  重跑 Notebook 即可重新生成。
 - `_tools/` 为完成过程中的辅助脚本（PDF 取字 `pdf2txt.py` / `pdftext.py`、Notebook 执行 `run_nb.py`、
   生成脚本 `build_*.py`、Markdown 精简 `lean_notebooks.py`、独立校验 `verify_*.py` / `lead_verify.py`、
   离线装包 `wheelinstall.py`），不影响作业内容，可按需忽略或删除；体积较大的本地环境目录已在 `.gitignore` 中排除。
@@ -181,4 +212,7 @@ scores = [85, 58, 92, 76, 60, 89]
   HW03/EXP03 的生成脚本直接产出"只留大标题"的最终形态，因此没有再调用 `lean_notebooks.py`。
 - 本轮新增的独立校验：`verify_hw03.py`（重算半圆密度/CDF、用相同种子重建 Wigner 矩阵比对 KS 统计量、
   用显式双重循环的独立实现验证生命游戏、重算 iris 修正值与分组统计、逐项核对 `iris_corrected.csv`）、
-  `verify_exp03.py`（重跑全部正则与 BeautifulSoup 任务后比对输出）。两份校验均 `ALL CHECKS PASSED`。
+  `verify_exp03.py`（重跑全部正则与 BeautifulSoup 任务后比对输出）、
+  `verify_hw04.py`（换一种写法重算 12 道正则题，并用本地 HTML 快照重新解析行名）、
+  `verify_hw05.py`（用纯 Python 重算行数、按序拼接分片还原原文、核对 grep/sed 结果与脚本输出）。
+  四份校验均 `ALL CHECKS PASSED`。
