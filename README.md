@@ -1,6 +1,6 @@
 # 交付说明
 
-本仓库为《Python数据分析》课程作业交付，由十份任务书 PDF 中的要求逐条完成。
+本仓库为《Python数据分析》课程作业交付，由十一份任务书 PDF 中的要求逐条完成。
 
 | 目录 | 内容 |
 |---|---|
@@ -14,6 +14,7 @@
 | `HW05/` | 作业5：UNIX/Linux 命令与文件处理（wget/split/wc/grep/sed 与 Shell 脚本） |
 | `EXP06/` | 实验报告06：Numba CUDA 图像卷积性能比较（CPU `@njit` vs GPU `@cuda.jit`） |
 | `HW06/` | 作业6：SQL 数据库（sqlite3 Big 10 热身 + Chinook 数据库查询函数） |
+| `HW07/` | 作业7：图数据库（Northwind 数据导入 Neo4j，Cypher 建模与 5 道图查询） |
 
 ## EXP01 实验报告01
 
@@ -181,6 +182,32 @@ Numba 编译 GPU 内核时自动使用这些 CUDA 组件，无需单独安装 CU
 因此 `%`、`_` 会被当作字面字符（返回空列表 / 0.0），不会被当成 SQL 通配符；`Track` 与 `Album`
 通过 `Track.AlbumId = Album.AlbumId` 连接。每个函数都附带正常、大小写、边界、空匹配与异常输入测试。
 
+## HW07 作业7
+
+| 文件 | 说明 |
+|---|---|
+| `20244080305_郭乾威_hw07.ipynb` | 4 个图数据建模任务 + 5 道 Cypher 查询，已执行、带输出；13 个代码单元，`execution_count` 1–13 连续 |
+| `data/products.csv`、`categories.csv`、`suppliers.csv`、`customers.csv`、`orders.csv`、`order-details.csv` | 任务书指定的 6 个 Northwind CSV，启动 Neo4j 容器时挂载为 `import` 目录 |
+| `_tools/verify_hw07.py` | 独立校验：核对 Notebook 结构，逐字段比对图数据库与 CSV，用纯 Python 重算 5 道查询并与 Cypher 结果比对 |
+
+| 部分 | 内容 | 关键结果 |
+|---|---|---|
+| 加载产品、类别与供应商节点 | `LOAD CSV WITH HEADERS` 读取 3 个 CSV；`toInteger`/`toFloat`/布尔表达式设置字段类型，字符串 `"NULL"` 转为 `null`；为 `productID`、`categoryID`、`supplierID` 建索引 | Product **77**、Category **8**、Supplier **29**；`unitPrice` 为 FLOAT、`unitsInStock` 为 INTEGER、`discontinued` 为 BOOLEAN；3 个 RANGE 索引创建成功 |
+| 外键转换为图关系 | `Product -[:PART_OF]-> Category`、`Supplier -[:SUPPLIES]-> Product` | `PART_OF` **77** 条、`SUPPLIES` **77** 条，端点与 `products.csv` 的 `categoryID`/`supplierID` 逐条一致 |
+| 加载客户与订单数据 | 加载 Customer / Order 节点并建索引；`orderDate` 等转 `datetime`，`freight` 转浮点；建立 `Customer -[:PURCHASED]-> Order` | Customer **91**、Order **830**、`PURCHASED` **830**；`orderDate` 为 ZONED DATETIME，21 个未发货订单 `shippedDate` 为 `null` |
+| 订单明细建模为关系 | `order-details.csv` 建模为 `Order -[r:ORDERS]-> Product`，关系属性 `quantity`、`unitPrice`、`discount` | `ORDERS` **2155** 条，`quantity` 合计 **51317**；无重复 `(orderID, productID)` 组合，每个订单都有明细 |
+| 查询 1：每个供应商提供的产品类别（去重） | 沿 `SUPPLIES → PART_OF` 遍历，`DISTINCT` 去重后 `collect` | **29** 个供应商；如 Exotic Liquids 供应 Beverages、Condiments；G'day 供应 Grains/Cereals、Meat/Poultry、Produce；Pavlova 与 Plutzer 各供应 5 个类别 |
+| 查询 2：提供“Produce”类别产品的供应商 | 按 `Category {categoryName: 'Produce'}` 过滤后反向查找 | **5** 家：G'day、Grandma Kelly's Homestead、Mayumi's、Plutzer Lebensmittelgroßmärkte AG、Tokyo Traders |
+| 查询 3：购买过“Produce”产品的客户及总购买量 | 沿 `PURCHASED → ORDERS → PART_OF` 匹配 Produce 产品，按客户 `sum(r.quantity)` | **63** 位客户；前三：Ernst Handel **353**、QUICK-Stop **242**、Save-a-lot Markets **152** |
+| 查询 4：销售数量最多的前 5 个产品 | 按产品 `sum(r.quantity)` 降序取前 5 | Camembert Pierrot **1577**、Raclette Courdavault **1496**、Gorgonzola Telino **1397**、Gnocchi di nonna Alice **1263**、Pavlova **1158** |
+| 查询 5：每位客户购买过的不同产品类别数量（降序） | 按客户 `count(DISTINCT cat.categoryName)` 降序 | **89** 位有订单客户；36 位买齐 8 类，21 位 7 类；FISSA 与 Paris spécialités 无订单（0 类）未出现在结果中 |
+
+说明：任务书给出的 CSV 链接为 `http://data.neo4j.com/northwind/*.csv`，本机网络无法直连该域名，
+因此从 Neo4j 官方示例仓库 `neo4j-graph-examples/northwind` 的 `import/` 目录下载同名文件（同为官方
+Northwind 示例数据，77 个产品、8 个类别、29 个供应商、91 个客户、830 张订单、2155 条明细），保存在
+`HW07/data/` 供容器挂载。Neo4j 使用 Docker 镜像 `neo4j:5-community`（Kernel 5.26.35 Community），
+启动命令与连接参数写在 Notebook 封面；Notebook 通过 `neo4j` Python 驱动连接 `bolt://localhost:7687`。
+
 ## 提交说明
 
 - 学号 20244080305，姓名 郭乾威；各 Notebook 的第一个代码框 `STUDENT_ID` 已按要求替换为 `20244080305`。
@@ -210,6 +237,10 @@ Numba 编译 GPU 内核时自动使用这些 CUDA 组件，无需单独安装 CU
   原图由代码生成（不依赖外部图片）；调整尺寸在计时前完成；GPU 计时包含 H2D 传输（图像 + 卷积核）、
   卷积计算、`cuda.synchronize()` 和 D2H 结果回传；CPU 与 GPU 使用同一卷积核、同一种零填充 float32 卷积。
   若在没有 NVIDIA 显卡的机器上打开，代码单元 3 之后的 CUDA 部分无法运行，属于实验硬件前提，不影响提交内容。
+- HW07 任务书要求提交 `学号_姓名_hw07.ipynb`，**没有** `# bonjour` 要求，Notebook 未加该注释。
+  作业依赖运行中的 Neo4j 5 数据库：封面给出了 `docker run` 启动命令（容器 `hw07-neo4j`，挂载
+  `HW07/data` 到 `/var/lib/neo4j/import`，密码 `hw07password`）。Notebook 第 3 个代码单元先清空图数据库
+  再重新加载，重复运行结果一致；若机器上没有该容器，代码单元无法执行，但提交的 `.ipynb` 已保留全部真实输出。
 
 ## 排版标准（后续实验/作业沿用）
 
@@ -237,13 +268,16 @@ Numba 编译 GPU 内核时自动使用这些 CUDA 组件，无需单独安装 CU
   （该目录已在 `.gitignore` 中排除）；本机执行时用 `_tools/wgetrc` 关闭证书校验以适配本地代理的
   MITM 证书，Notebook 里的命令本身仍是标准的 `wget -O mobydick.txt <URL>`。
 - **HW06**：同样使用 `exp03` 环境（只用标准库 `sqlite3`/`pathlib`），`[Conda 环境]` 打印 `exp03`。
+- **HW07**：同样使用 `exp03` 环境（额外安装 `neo4j` 5.28.4 Python 驱动），`[Conda 环境]` 打印 `exp03`；
+  数据库为 Docker 容器 `hw07-neo4j`（镜像 `neo4j:5-community`，Kernel 5.26.35 Community，端口 7474/7687），
+  执行 Notebook 与 `verify_hw07.py` 时需先按封面命令启动该容器。
 - **EXP06**：独立虚拟环境 `exp06`（基于 `exp03` 的 Python 3.12.16，`--system-site-packages` 继承其余包），
   `[Conda 环境]` 打印 `exp06`。关键版本：NumPy 2.2.6（`numba-cuda` 与 NumPy 2.5 不兼容，降级到 2.2.6）、
   Numba 0.68.1、numba-cuda 0.30.4、llvmlite 0.50.0、OpenCV 5.1.0、SciPy 1.18.1、Matplotlib 3.11.2、
   pandas 3.1.0；CUDA 侧通过 `numba-cuda[cu12]` 安装 12.9 的 `nvidia-cuda-nvcc-cu12`、`nvidia-cuda-nvrtc-cu12`、
   `nvidia-cuda-runtime-cu12`、`cuda-bindings` 等 pip 组件，不依赖本机安装完整 CUDA Toolkit。
   显卡为 NVIDIA GeForce RTX 4060 Laptop GPU（计算能力 8.9）；4 张图以 `image/png` 内嵌显示，未存盘。
-- 十份 Notebook 均在**重启内核后从上到下运行全部代码单元**：EXP02/HW03/EXP03/EXP06 的随机过程固定种子
+- 十一份 Notebook 均在**重启内核后从上到下运行全部代码单元**：EXP02/HW03/EXP03/EXP06 的随机过程固定种子
   （42），最终 `.ipynb` 中 `execution_count` 从 1 连续递增、无 `error` 输出。
 - 本机沙箱下有两个仅影响**执行过程**的环境设置（已写入 `_tools/run_nb.py` 的默认值，不影响交付内容）：
   `MKL_THREADING_LAYER=SEQUENTIAL`（Intel OpenMP 线程层在受限环境中会导致 BLAS 原生崩溃）、
@@ -254,8 +288,8 @@ Numba 编译 GPU 内核时自动使用这些 CUDA 组件，无需单独安装 CU
 
 ## 说明
 
-- 十份原始任务书 PDF（`EXP01.pdf`、`HW01.pdf`、`EXP02.pdf`、`HW02.pdf`、`EXP03.pdf`、`HW03.pdf`、
-  `HW04.pdf`、`HW05.pdf`、`EXP06.pdf`、`HW06.pdf`）保留在各自目录中，未作修改；
+- 十一份原始任务书 PDF（`EXP01.pdf`、`HW01.pdf`、`EXP02.pdf`、`HW02.pdf`、`EXP03.pdf`、`HW03.pdf`、
+  `HW04.pdf`、`HW05.pdf`、`EXP06.pdf`、`HW06.pdf`、`HW07.pdf`）保留在各自目录中，未作修改；
   `HW03/Iris.csv` 与 `HW06/Chinook_Sqlite.sqlite` 为任务书指定的原始数据，同样未改动。
   HW05 运行时下载的 `mobydick.txt` 与 `split` 产生的 46 个分片体积较大，已在 `.gitignore` 中排除，
   重跑 Notebook 即可重新生成。`HW06/big10.db` 由 Notebook 生成并入库（8 KB），便于直接检查
@@ -272,5 +306,6 @@ Numba 编译 GPU 内核时自动使用这些 CUDA 组件，无需单独安装 CU
   `verify_hw04.py`（换一种写法重算 12 道正则题，并用本地 HTML 快照重新解析行名）、
   `verify_hw05.py`（用纯 Python 重算行数、按序拼接分片还原原文、核对 grep/sed 结果与脚本输出）、
   `verify_hw06.py`（核对 `big10.db` 表结构/数据、验证 `big10_correction` 的更正效果、隔离执行 Notebook 代码单元并用独立 SQL/Python 重算三个查询函数及异常检查）、
-  `verify_exp06.py`（重跑代码单元、用 SciPy 参考卷积复核 CPU/GPU 结果、检查图像均来自同一张原图、解析耗时表并核对 GPU 计时口径）。
-  六份校验均 `ALL CHECKS PASSED`。
+  `verify_exp06.py`（重跑代码单元、用 SciPy 参考卷积复核 CPU/GPU 结果、检查图像均来自同一张原图、解析耗时表并核对 GPU 计时口径）、
+  `verify_hw07.py`（核对 Notebook 结构，逐字段比对 Neo4j 图数据与 CSV，并从 Notebook 提取 Q1~Q5 用纯 Python 重算后比对，共 40 项检查）。
+  七份校验均 `ALL CHECKS PASSED`。
